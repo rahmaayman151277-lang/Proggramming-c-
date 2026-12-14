@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بنك الأسئلة المحلولة من الكتاب — C++ (الفصول 1 - 5)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas & jsPDF for Direct PDF & PNG Certificate Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Google Fonts: Cairo, Fira Code & Great Vibes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Fira+Code:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['Fira Code', 'Consolas', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            DEFAULT: '#1E3A5F',
+                            dark: '#13263E',
+                            light: '#2B5080'
+                        },
+                        emerald: {
+                            DEFAULT: '#10B981',
+                            light: '#D1FAE5',
+                            dark: '#059669'
+                        },
+                        coral: {
+                            DEFAULT: '#EF4444',
+                            light: '#FEE2E2',
+                            dark: '#DC2626'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.97); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        .animate-pop {
+            animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-wrong {
+            animation: shakeError 0.32s ease-in-out;
+        }
+
+        .code-block {
+            font-family: 'Fira Code', Consolas, monospace;
+            direction: ltr;
+            text-align: left;
+            background-color: #0F172A;
+            color: #E2E8F0;
+            padding: 12px 16px;
+            border-radius: 12px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            overflow-x: auto;
+            border-left: 4px solid #38BDF8;
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+
+        /* Print styles for A4 Landscape Certificate PDF fallback */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 0;
+            }
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #printCertificateContainer,
+            #printCertificateContainer * {
+                visibility: visible !important;
+            }
+            #printCertificateContainer {
+                position: fixed !important;
+                inset: 0 !important;
+                width: 100vw !important;
+                height: 100vh !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                background: #ffffff !important;
+                z-index: 99999 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #certificateCanvas {
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100vw !important;
+                max-height: 100vh !important;
+                object-fit: contain !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-navy dark:bg-slate-900 text-white shadow-md sticky top-0 z-30 border-b border-white/10">
+        <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald/20 border border-emerald/40 flex items-center justify-center font-mono font-bold text-emerald-300 text-sm shrink-0">
+                    C++
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-extrabold leading-tight">
+                        بنك الأسئلة المحلولة من الكتاب
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-blue-200">
+                        تطبيقات في برمجة الحاسب الآلي بلغة C++ (الفصول 1 - 5) • إعداد: <span class="font-bold text-emerald-300">Eng Rahma ayman</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Return to Home Button (Visible during Quiz & Results) -->
+                <button type="button" id="headerHomeBtn" onclick="handleReturnHomeRequest()"
+                    class="hidden px-3 sm:px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs sm:text-sm font-extrabold transition flex items-center gap-1.5">
+                    <span>🏠</span>
+                    <span>العودة للشاشة الرئيسية</span>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button id="themeToggle" onclick="toggleTheme()" aria-label="تبديل الوضع الليلي"
+                    class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center transition text-base shrink-0">
+                    <span id="themeIcon">🌙</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== 1. START SCREEN ==================== -->
+        <section id="startScreen" class="animate-pop space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <!-- Badge -->
+                <div class="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold mb-4">
+                    <span>📘</span>
+                    <span>الأسئلة المحلولة فقط من الكتاب بالنص — 123 سؤالاً</span>
+                </div>
+
+                <h2 class="text-2xl sm:text-3xl font-black text-navy dark:text-white leading-snug">
+                    اختبر معلوماتك في منهج C++ والبرمجة كائنية التوجه
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2">
+                    نظام امتحان فعلي: تُعرض النتيجة وشهادة التقدير المعتمدة والإجابات النموذجية بالتعليل العلمي الكامل بعد تسليم الاختبار.
+                </p>
+
+                <!-- Chapter Selector (All 5 Chapters + All Chapters Option) -->
+                <div class="mt-6">
+                    <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-3">
+                        1. اختر الفصل الدراسي:
+                    </label>
+                    <div id="chapterCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Question Type Filter & Shuffle Toggle -->
+                <div class="mt-6 pt-6 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+                    <!-- Type Filter -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                            2. نوع الأسئلة:
+                        </label>
+                        <div class="grid grid-cols-3 gap-2 bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl">
+                            <button type="button" onclick="setTypeFilter('ALL')" id="typeBtnALL"
+                                class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy text-white shadow-sm">
+                                الكل
+                            </button>
+                            <button type="button" onclick="setTypeFilter('MCQ')" id="typeBtnMCQ"
+                                class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">
+                                اختياري فقط
+                            </button>
+                            <button type="button" onclick="setTypeFilter('TF')" id="typeBtnTF"
+                                class="py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700">
+                                صح وخطأ فقط
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Shuffle Switch -->
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2">
+                            3. ترتيب الأسئلة:
+                        </label>
+                        <label class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-4 py-2.5 rounded-2xl cursor-pointer select-none">
+                            <div>
+                                <div class="text-sm font-bold text-slate-800 dark:text-slate-200">ترتيب الأسئلة عشوائياً (Shuffle)</div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">مغلق افتراضياً للحل بنفس ترتيب الكتاب</div>
+                            </div>
+                            <input type="checkbox" id="shuffleToggle" class="sr-only peer">
+                            <div class="relative w-11 h-6 bg-slate-300 dark:bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Start Button Bar -->
+                <div class="mt-8 bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🎯</span>
+                        <div>
+                            <div class="text-xs text-slate-500 dark:text-slate-400 font-semibold">عدد الأسئلة الجاهزة للاختبار:</div>
+                            <div id="readyQuestionsCount" class="text-lg sm:text-xl font-black text-navy dark:text-emerald">123 سؤالاً</div>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openNamePromptModal()"
+                        class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-emerald hover:bg-emerald-dark text-white font-extrabold text-base shadow-md hover:shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
+                        <span>ابدأ الاختبار الآن</span>
+                        <span>🚀</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== NAME PROMPT MODAL ON QUIZ START ==================== -->
+        <div id="namePromptModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeNamePromptModal()">
+            <div id="nameModalCard" class="animate-pop bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-emerald-950/70 border border-blue-200 dark:border-emerald-800 flex items-center justify-center text-2xl shrink-0">
+                        🎓
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-black text-navy dark:text-white leading-snug">
+                            اكتب اسمك الكامل
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                            (ليظهر في شهادة التقدير عند اجتياز الاختبار)
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <input type="text" id="studentNameInput"
+                        oninput="clearNameValidation()"
+                        onkeydown="if(event.key === 'Enter'){ event.preventDefault(); confirmNameAndStartQuiz(); }"
+                        placeholder="مثال: أحمد محمد علي"
+                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border-2 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-bold focus:outline-none focus:border-navy dark:focus:border-emerald transition text-sm sm:text-base">
+                    <p id="nameValidationMsg" class="hidden text-xs sm:text-sm font-extrabold text-coral mt-2 flex items-center gap-1.5">
+                        <span>⚠️</span>
+                        <span>من فضلك اكتب اسمك أولاً لبدء الاختبار وطباعته على الشهادة!</span>
+                    </p>
+                </div>
+
+                <div class="mt-6 flex items-center gap-3">
+                    <button type="button" onclick="confirmNameAndStartQuiz()"
+                        class="flex-1 py-3 px-5 rounded-2xl bg-emerald hover:bg-emerald-dark text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                        <span>ابدأ الأسئلة</span>
+                        <span>🚀</span>
+                    </button>
+                    <button type="button" onclick="closeNamePromptModal()"
+                        class="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm transition">
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RETURN HOME CONFIRMATION MODAL ==================== -->
+        <div id="returnHomeConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeReturnHomeModal()">
+            <div class="animate-pop bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-2xl shrink-0">
+                        ⚠️
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-black text-navy dark:text-white">
+                            العودة للشاشة الرئيسية؟
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                            إذا خرجت الآن ستفقد إجاباتك الحالية ولن تُحسب النتيجة.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex items-center gap-3">
+                    <button type="button" onclick="confirmReturnToStartScreen()"
+                        class="flex-1 py-3 px-5 rounded-2xl bg-coral hover:bg-coral-dark text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                        نعم، العودة للرئيسية
+                    </button>
+                    <button type="button" onclick="closeReturnHomeModal()"
+                        class="flex-1 py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm transition">
+                        متابعة الاختبار
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== SUBMIT EXAM CONFIRMATION MODAL ==================== -->
+        <div id="submitConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target === this) closeSubmitModal()">
+            <div class="animate-pop bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-emerald-950/70 border border-blue-200 dark:border-emerald-800 flex items-center justify-center text-2xl shrink-0">
+                        📝
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-black text-navy dark:text-white">
+                            تأكيد تسليم الاختبار
+                        </h3>
+                        <p id="submitConfirmSummary" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+                            <!-- Filled dynamically -->
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex items-center gap-3">
+                    <button type="button" onclick="confirmAndFinishExam()"
+                        class="flex-1 py-3 px-5 rounded-2xl bg-emerald hover:bg-emerald-dark text-white font-extrabold text-sm sm:text-base shadow-md transition">
+                        نعم، عرض النتيجة والإجابات
+                    </button>
+                    <button type="button" onclick="closeSubmitModal()"
+                        class="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm transition">
+                        مراجعة الأسئلة
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. STRICT EXAM QUIZ SCREEN ==================== -->
+        <section id="quizScreen" class="hidden animate-pop space-y-5">
+            <!-- Top Status & Progress Card -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span id="quizChapterBadge" class="bg-blue-50 dark:bg-blue-950/60 text-navy dark:text-blue-300 border border-blue-200 dark:border-blue-800 text-xs sm:text-sm font-extrabold px-3 py-1 rounded-xl">
+                            الفصل الأول • 1.9 اختيار من متعدد
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-200">
+                            تمت الإجابة: <span id="answeredCountBadge" class="text-navy dark:text-emerald">0 / 123</span>
+                        </div>
+                        <button type="button" onclick="openSubmitConfirmModal()"
+                            class="text-xs sm:text-sm font-extrabold text-white bg-emerald hover:bg-emerald-dark px-3.5 py-1.5 rounded-xl shadow-sm transition">
+                            إنهاء الاختبار وعرض النتيجة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Counter & Progress Bar -->
+                <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-600 dark:text-slate-400 mb-1.5">
+                    <span id="questionCounterText">السؤال 1 من 123</span>
+                    <span id="progressPercentText" class="text-navy dark:text-emerald">1%</span>
+                </div>
+                <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="bg-navy dark:bg-emerald h-full rounded-full transition-all duration-300" style="width: 1%"></div>
+                </div>
+            </div>
+
+            <!-- Question Card (No Instant Feedback or Answers Shown During Exam) -->
+            <div id="questionCard" class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-8 shadow-md border border-slate-200/80 dark:border-slate-800">
+                <!-- Question Text -->
+                <div id="questionTextContainer" class="text-lg sm:text-xl font-extrabold text-slate-800 dark:text-white leading-relaxed mb-6">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Neutral Selectable Options -->
+                <div id="optionsList" class="space-y-3">
+                    <!-- Injected via JS -->
+                </div>
+
+                <!-- Subtle Exam Hint -->
+                <div class="mt-5 text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                    <span>ℹ️</span>
+                    <span>يمكنك تغيير اختيارك أو التنقل بين الأسئلة بحرية؛ ستظهر الإجابات النموذجية والتعليل العلمي بعد تسليم الاختبار.</span>
+                </div>
+
+                <!-- Bottom Controls -->
+                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                    <button type="button" id="prevQuestionBtn" onclick="goPrevQuestion()"
+                        class="px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1.5">
+                        <span>→</span>
+                        <span>السابق</span>
+                    </button>
+
+                    <span class="hidden sm:inline text-xs text-slate-400">
+                        اختصارات: الأرقام (1 - 4) للاختيار، و (Enter) للتالي
+                    </span>
+
+                    <button type="button" id="nextQuestionBtn" onclick="goNextQuestion()"
+                        class="px-6 py-2.5 rounded-xl font-extrabold text-sm bg-navy hover:bg-navy-light dark:bg-emerald dark:hover:bg-emerald-dark text-white shadow-sm transition flex items-center gap-1.5">
+                        <span id="nextQuestionLabel">السؤال التالي</span>
+                        <span>←</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Question Navigator Palette -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300">خريطة الأسئلة (اضغط للانتقال لأي سؤال):</span>
+                    <div class="flex items-center gap-3 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-navy dark:bg-emerald inline-block"></span> مجاب</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-700 inline-block"></span> لم يُجب</span>
+                    </div>
+                </div>
+                <div id="questionNavigatorGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto p-1">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. RESULTS DASHBOARD + CERTIFICATE + FULL ANSWERS & EXPLANATIONS ==================== -->
+        <section id="resultsScreen" class="hidden animate-pop space-y-6">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 shadow-md border border-slate-200/80 dark:border-slate-800 text-center">
+                <div id="resultBadgeEmoji" class="text-5xl sm:text-6xl mb-3">🏆</div>
+                <div id="resultStudentGreeting" class="hidden text-base sm:text-lg font-extrabold text-emerald-600 dark:text-emerald-400 mb-1"></div>
+                <h2 id="resultGradeTitle" class="text-2xl sm:text-3xl font-black text-navy dark:text-white">
+                    ممتاز جداً!
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-1.5 max-w-xl mx-auto">
+                    نتيجتك في الأسئلة المحلولة من الكتاب:
+                </p>
+
+                <!-- Score Summary Cards -->
+                <div class="grid grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto my-6">
+                    <div class="bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3.5">
+                        <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">الدرجة</div>
+                        <div id="dashScore" class="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">0 / 123</div>
+                    </div>
+                    <div class="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-2xl p-3.5">
+                        <div class="text-xs font-bold text-navy dark:text-blue-300">النسبة المئوية</div>
+                        <div id="dashPercent" class="text-xl sm:text-2xl font-black text-navy dark:text-blue-300 mt-1">0%</div>
+                    </div>
+                    <div class="bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 rounded-2xl p-3.5">
+                        <div class="text-xs font-bold text-coral-dark dark:text-rose-300">الأخطاء</div>
+                        <div id="dashMistakes" class="text-xl sm:text-2xl font-black text-coral mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- ==================== CERTIFICATE SECTION (UNLOCKED OR LOCKED) ==================== -->
+                <div id="certificateUnlockedBox" class="hidden my-8 bg-gradient-to-b from-blue-50/90 to-slate-50 dark:from-slate-800/90 dark:to-slate-900 rounded-3xl p-4 sm:p-6 border-2 border-[#9bb7d4] shadow-md">
+                    <div class="inline-flex items-center gap-2 bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700 px-4 py-1.5 rounded-full text-xs sm:text-sm font-black mb-4">
+                        <span>🎓</span>
+                        <span>مبروك! لقد استحققت شهادة التقدير المعتمدة</span>
+                    </div>
+
+                    <!-- High-Res Canvas Preview Container -->
+                    <div id="printCertificateContainer" class="w-full max-w-3xl mx-auto rounded-2xl overflow-hidden shadow-xl border border-slate-200 dark:border-slate-700 bg-white">
+                        <canvas id="certificateCanvas" width="1600" height="1131" class="w-full h-auto block"></canvas>
+                    </div>
+
+                    <!-- Direct Download PNG & Direct Download PDF Buttons -->
+                    <div class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-3 max-w-2xl mx-auto">
+                        <button type="button" onclick="downloadCertificatePNG()"
+                            class="w-full sm:w-auto flex-1 px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base text-white bg-navy hover:bg-navy-light shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <span>🖼️</span>
+                            <span>تحميل الشهادة كصورة (PNG)</span>
+                        </button>
+                        <button type="button" id="btnDownloadPDF" onclick="downloadCertificatePDF()"
+                            class="w-full sm:w-auto flex-1 px-6 py-3.5 rounded-2xl font-extrabold text-sm sm:text-base text-white bg-emerald hover:bg-emerald-dark shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                            <span>📄</span>
+                            <span id="pdfBtnLabel">تحميل الشهادة كملف (PDF)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Locked Certificate Encouragement Box -->
+                <div id="certificateLockedBox" class="hidden my-6 bg-amber-50/80 dark:bg-amber-950/30 rounded-2xl p-5 border border-amber-200 dark:border-amber-800/70 text-right">
+                    <div class="flex items-start gap-3.5">
+                        <span class="text-3xl shrink-0">🔒</span>
+                        <div>
+                            <h3 class="font-extrabold text-base sm:text-lg text-amber-900 dark:text-amber-300">
+                                شهادة التقدير غير مفتوحة في هذه المحاولة
+                            </h3>
+                            <p id="certificateLockedReason" class="text-xs sm:text-sm text-amber-800 dark:text-amber-200/90 mt-1 leading-relaxed">
+                                <!-- Filled dynamically -->
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Per-Chapter Mastery Progress Bars -->
+                <div class="text-right bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-700">
+                    <h3 class="font-extrabold text-base sm:text-lg text-navy dark:text-white mb-4 flex items-center gap-2">
+                        <span>📊</span>
+                        <span>تحليل الأداء حسب الفصول:</span>
+                    </h3>
+                    <div id="chapterBreakdownContainer" class="space-y-4">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons (Without Mistakes-Only Retry; With Clear Return to Home Screen) -->
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                    <button type="button" onclick="copyResultToClipboard()"
+                        class="px-5 py-3.5 rounded-2xl font-extrabold text-sm text-emerald-900 dark:text-emerald-200 bg-emerald-100 dark:bg-emerald-950/80 hover:bg-emerald-200 dark:hover:bg-emerald-900 border border-emerald-300 dark:border-emerald-700 transition flex items-center justify-center gap-2">
+                        <span>📤</span>
+                        <span id="copyBtnText">نسخ النتيجة للمشاركة</span>
+                    </button>
+
+                    <button type="button" onclick="confirmReturnToStartScreen()"
+                        class="px-5 py-3.5 rounded-2xl font-extrabold text-sm text-white bg-navy hover:bg-navy-light shadow-sm transition flex items-center justify-center gap-2">
+                        <span>🏠</span>
+                        <span>العودة للشاشة الرئيسية</span>
+                    </button>
+                </div>
+
+                <!-- Copy Toast Message -->
+                <div id="copyToast" class="hidden mt-4 inline-block bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl">
+                    ✅ تم نسخ النتيجة! يمكنك لصقها الآن في جروب واتساب أو تليجرام.
+                </div>
+            </div>
+
+            <!-- ==================== AUTOMATIC FULL ANSWERS & EXPLANATIONS SECTION ==================== -->
+            <div id="inlineAnswerKeySection" class="space-y-4">
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-black text-navy dark:text-white flex items-center gap-2">
+                            <span>📋</span>
+                            <span>الإجابات النموذجية والتعليل العلمي لكل سؤال</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
+                            مقارنة إجاباتك مع الإجابات الصحيحة من الكتاب مع شرح سبب صحة كل إجابة
+                        </p>
+                    </div>
+
+                    <!-- Filter Pills -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="renderAnswerKeyList('ALL')" id="akFilterALL"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy dark:bg-emerald text-white transition">
+                            الكل
+                        </button>
+                        <button type="button" onclick="renderAnswerKeyList('WRONG')" id="akFilterWRONG"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+                            الأخطاء فقط ❌
+                        </button>
+                        <button type="button" onclick="renderAnswerKeyList('CORRECT')" id="akFilterCORRECT"
+                            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">
+                            الصحيحة فقط ✅
+                        </button>
+                    </div>
+                </div>
+
+                <!-- List Container -->
+                <div id="answerKeyListContainer" class="space-y-4">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-5 px-4 text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200/60 dark:border-slate-800/60 space-y-1">
+        <div>بنك الأسئلة المحلولة بالنص من كتاب «تطبيقات في برمجة الحاسب الآلي بلغة C++» — بالتوفيق لجميع طلاب الدفعة</div>
+        <div class="font-bold text-navy dark:text-emerald-400">إعداد وتصميم: Eng Rahma ayman</div>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // CHAPTERS METADATA & STRICT CERTIFICATE MISTAKE THRESHOLDS
+        // =========================================================================
+        const CHAPTERS = [
+            { id: 'ALL', title: 'جميع الفصول', subtitle: 'الفصول 1 - 5 بالكامل', count: 123, maxAllowedMistakes: 15 },
+            { id: 1, title: 'الفصل الأول: الدوال Functions', subtitle: 'قسم 1.9 + قسم 1.10', count: 19, maxAllowedMistakes: 2 },
+            { id: 2, title: 'الفصل الثاني: المصفوفات Arrays', subtitle: 'قسم 1.8 + قسم 1.9', count: 20, maxAllowedMistakes: 2 },
+            { id: 3, title: 'الفصل الثالث: أساسيات OOP', subtitle: 'قسم 3.10 + قسم 3.11', count: 24, maxAllowedMistakes: 4 },
+            { id: 4, title: 'الفصل الرابع: حالات دراسية OOP', subtitle: 'قسم 4.5 + قسم 4.6', count: 40, maxAllowedMistakes: 5 },
+            { id: 5, title: 'الفصل الخامس: ميزات OOP المتقدمة', subtitle: 'قسم 5.8 + قسم 5.9', count: 20, maxAllowedMistakes: 2 }
+        ];
+
+        // =========================================================================
+        // EXACT VERBATIM QUESTION BANK (123 SOLVED QUESTIONS WITH EXPLANATIONS)
+        // =========================================================================
+        const QUESTION_BANK = [
+            // === CHAPTER 1: الفصل الأول: الدوال (19 questions) ===
+            // -- Section 1.9 أسئلة اختيار من متعدد (9 questions) --
+            { id: 1, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'أي مما يلي يعبر عن فائدة الدوال ؟', options: ['أ) تقليل التكرار', 'ب) زيادة حجم الكود', 'ج) إبطاء التنفيذ', 'د) إخفاء الأخطاء'], correct: 0, explanation: 'تسمح الدوال بكتابة الكود مرة واحدة واستدعائه في أكثر من مكان بدلاً من تكرار كتابة نفس الأوامر، مما يقلل التكرار ويسهّل الصيانة والتنظيم.' },
+            { id: 2, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'الدالة التي لا تعيد قيمة يكون نوعها:', options: ['أ) int', 'ب) void', 'ج) float', 'د) double'], correct: 1, explanation: 'الكلمة المحجوزة void تعني «فراغ» وتُستخدم كنوع إرجاع للدوال التي تنفذ مهمة معينة دون إرجاع أي قيمة.' },
+            { id: 3, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'التصريح عن الدالة يستخدم:', options: ['أ) لتعريف جسم الدالة', 'ب) لإخبار المترجم بشكلها', 'ج) لاستدعائها', 'د) لا شيء'], correct: 1, explanation: 'التصريح (Function Prototype) يُكتب قبل main() ليُعرّف المترجم باسم الدالة ونوع إرجاعها وأنواع معاملاتها قبل استدعائها.' },
+            { id: 4, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'عند استخدام return -1 هذا يعني:', options: ['أ) نهاية البرنامج', 'ب) إشارة إلى خطأ', 'ج) قيمة عشوائية', 'د) لا شيء'], correct: 1, explanation: 'يُستخدم إرجاع القيمة -1 في الدوال كإشارة متعارف عليها لحدوث خطأ أو عدم العثور على النتيجة المطلوبة.' },
+            { id: 5, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'التحميل الزائد يعتمد على:', options: ['أ) اختلاف أسماء الدوال', 'ب) اختلاف عدد أو نوع المعاملات', 'ج) اختلاف return فقط', 'د) ترتيب الكود'], correct: 1, explanation: 'التحميل الزائد (Function Overloading) يتيح وجود أكثر من دالة بنفس الاسم بشرط اختلاف التوقيع (Signature) أي عدد المعاملات أو أنواعها.' },
+            { id: 6, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'أي مثال على العودية؟', options: ['أ) دالة تستدعي main()', 'ب) دالة تستدعي نفسها', 'ج) دالة بدون return', 'د) دالة تستخدم حلقة for'], correct: 1, explanation: 'العودية (Recursion) هي أسلوب برمجي تقوم فيه الدالة باستدعاء نفسها لحل أجزاء أصغر من المشكلة حتى تصل إلى حالة التوقف.' },
+            { id: 7, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'أي كلمة محجوزة تستخدم لتعريف دالة لا تعيد قيمة ؟', options: ['أ) void', 'ب) null', 'ج) zero', 'د) empty'], correct: 0, explanation: 'في لغة C++ نستخدم الكلمة المحجوزة void قبل اسم الدالة للدلالة على أنها لا تُرجع أي قيمة.' },
+            { id: 8, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'أي مما يلي صحيح؟', options: ['أ) الدوال العودية تحتاج حالة توقف', 'ب) لا تحتاج توقف', 'ج) لا يمكن استخدامها في C++', 'د) يجب أن تكون static'], correct: 0, explanation: 'يجب أن تحتوي كل دالة عودية على حالة أساسية للتوقف (Base Case) وإلا ستستمر في استدعاء نفسها إلى ما لا نهاية وتسبب امتلاء الذاكرة (Stack Overflow).' },
+            { id: 9, chapter: 1, section: '1.9 أسئلة اختيار من متعدد', type: 'MCQ', question: 'ما ناتج البرنامج:\nint add(int a, int b=5) { return a+b; }\ncout << add(3);', options: ['أ) 3', 'ب) 5', 'ج) 8', 'د) خطأ'], correct: 2, explanation: 'تم تمرير القيمة 3 للمعامل a، بينما أخذ المعامل b قيمته الافتراضية 5، فيكون الناتج 3 + 5 = 8.' },
+
+            // -- Section 1.10 أسئلة صح وخطأ (10 questions) --
+            { id: 10, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'يمكن تعريف دالة بدون معاملات.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يمكن أن تكون قائمة معاملات الدالة فارغة مثل void greet() إذا لم تحتج الدالة إلى مدخلات.' },
+            { id: 11, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'يجب أن تعيد كل الدوال قيمة.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ لأن الدوال من النوع void تنفذ أوامر دون إرجاع أي قيمة.' },
+            { id: 12, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'في التمرير بالمرجع، أي تغيير يؤثر على المتغير الأصلي.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ في التمرير بالمرجع (&) يرتبط معامل الدالة بعنوان المتغير الأصلي في الذاكرة مباشرة.' },
+            { id: 13, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'التحميل الزائد يعتمد على اختلاف أسماء الدوال.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ التحميل الزائد (Overloading) يستخدم نفس اسم الدالة تماماً مع اختلاف عدد أو نوع المعاملات.' },
+            { id: 14, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'يمكن أن تكون الدالة من النوع void.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ تُستخدم void للدوال التي تؤدي مهمة طباعة أو تعديل دون إرجاع قيمة.' },
+            { id: 15, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'يمكن للدالة أن تنادي نفسها.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ وهذا المفهوم يُعرف بالدوال العودية (Recursion).' },
+            { id: 16, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'لا يمكن استخدام return في الدوال void.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ يمكن استخدام return; بدون قيمة داخل دالة void للخروج منها وإنهاء تنفيذها مبكراً.' },
+            { id: 17, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'التصريح عن الدالة اختياري إذا كان التعريف قبل main().', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ لأن المترجم يكون قد قرأ تعريف الدالة الكامل قبل الوصول إلى استدعائها داخل main().' },
+            { id: 18, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'في العودية يجب أن تكون هناك حالة توقف.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ حالة التوقف (Base Case) ضرورية لإنهاء الاستدعاءات المتكررة ومنع التكرار اللانهائي.' },
+            { id: 19, chapter: 1, section: '1.10 أسئلة صح وخطأ', type: 'TF', question: 'الدوال دائمًا أسرع من كتابة الكود مباشرة.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ استدعاء الدالة يتطلب وقتاً إضافياً لحفظ عنوان العودة وتمرير المعاملات في المكدس (Stack)، لكنها تُستخدم للتنظيم وتقليل التكرار.' },
+
+            // === CHAPTER 2: الفصل الثاني: المصفوفات (20 questions) ===
+            // -- Section 1.8 أسئلة اختيار من متعدد (10 questions) --
+            { id: 20, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 1 : المصفوفة هي:', options: ['أ) نوع من الحلقات', 'ب) متغير واحد يحتوي عدة قيم من نفس النوع', 'ج) دالة تخزن بيانات', 'د) جدول به صفوف وأعمدة من أنواع مختلفة'], correct: 1, explanation: 'المصفوفة (Array) هي هيكل بيانات يجمع عدة عناصر من نفس نوع البيانات تحت اسم واحد في مواقع متتالية بالذاكرة.' },
+            { id: 21, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 2 : ما هو العنصر الأول في المصفوفة int a[5]؟', options: ['أ) a[1]', 'ب) a[0]', 'ج) a[-1]', 'د) a[5]'], correct: 1, explanation: 'ترقيم الفهارس (Zero-based Indexing) في لغة C++ يبدأ دائماً من الصفر، لذا أول عنصر هو a[0].' },
+            { id: 22, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 3 : إذا كانت المصفوفة int x[4] = {10, 20, 30, 40} فإن قيمة x[2] هي:', options: ['أ) 10', 'ب) 20', 'ج) 30', 'د) 40'], correct: 2, explanation: 'العنصر x[0]=10، و x[1]=20، وبالتالي العنصر الثالث عند الفهرس 2 هو x[2] = 30.' },
+            { id: 23, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 4 : عدد العناصر في int marks[100]; هو:', options: ['أ) 99', 'ب) 100', 'ج) 101', 'د) غير معروف'], correct: 1, explanation: 'الرقم بين الأقواس المربعة [100] يحدد العدد الكلي لعناصر المصفوفة وهو 100 عنصر (مرقمة من 0 إلى 99).' },
+            { id: 24, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 5 : الوصول لعناصر المصفوفة يتم باستخدام:', options: ['أ) أسماء متغيرات مختلفة', 'ب) الفهارس (Index)', 'ج) قيم نصية', 'د) الدوال فقط'], correct: 1, explanation: 'يتم الوصول لأي عنصر داخل المصفوفة بكتابة اسم المصفوفة متبوعاً برقم الفهرس (Index) بين قوسين مربعين.' },
+            { id: 25, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 6 : إذا كانت المصفوفة int arr[3] = {2, 4, 6}; فإن arr[0] + arr[2] يساوي:', options: ['أ) 6', 'ب) 8', 'ج) 10', 'د) 12'], correct: 1, explanation: 'قيمة العنصر الأول arr[0] هي 2، وقيمة العنصر الثالث arr[2] هي 6، ومجموعهما 2 + 6 = 8.' },
+            { id: 26, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 7 : المؤشر الأخير في المصفوفة int a[5] هو:', options: ['أ) a[5]', 'ب) a[4]', 'ج) a[6]', 'د) a[0]'], correct: 1, explanation: 'بما أن المصفوفة حجمها 5 وتبدأ من الفهرس 0، فإن آخر فهرس صحيح هو (الحجم - 1) أي a[4].' },
+            { id: 27, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 8 : عند عدم تهيئة عناصر المصفوفة، فإن قيمها تكون:', options: ['أ) 0 دائما', 'ب) أرقام عشوائية', 'ج) سالبة', 'د) فارغة'], correct: 1, explanation: 'عند تعريف مصفوفة محلية دون إسناد قيم ابتدائية لها، تحتفظ مواقعها في الذاكرة بقيم عشوائية (Garbage Values).' },
+            { id: 28, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 9 : أي مما يلي صحيح عن المصفوفات؟', options: ['أ) يمكن أن تحتوي أنواع مختلفة من البيانات', 'ب) حجمها ثابت بعد التعريف', 'ج) لا يمكن الوصول لعناصرها إلا بالتكرار', 'د) تبدأ فهارسها دائمًا من 1'], correct: 1, explanation: 'حجم المصفوفة الثابتة يُحدد وقت التصريح عنها ولا يمكن تغييره بعد ذلك أثناء تشغيل البرنامج.' },
+            { id: 29, chapter: 2, section: '1.8 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 10 : إذا أردنا تعريف مصفوفة لدرجات 50 طالب، فإن التعريف الصحيح هو :', options: ['أ) int grade[49];', 'ب) int grade[50];', 'ج) int grade[51];', 'د) double grade[49];'], correct: 1, explanation: 'لتخزين 50 درجة نحدد حجم المصفوفة بـ 50 عنصراً: int grade[50]; لتشمل الفهارس من 0 إلى 49.' },
+
+            // -- Section 1.9 أسئلة صح وخطأ (10 questions) --
+            { id: 30, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 1 : تبدأ فهارس المصفوفة في C++ من 1.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ فهارس المصفوفة في C++ تبدأ دائماً من 0 وليس من 1.' },
+            { id: 31, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 2 : يمكن تغيير حجم المصفوفة بعد تعريفها.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ حجم المصفوفة الثابتة يظل ثابتاً طوال فترة وجودها ولا يمكن توسيعه أو تقليصه.' },
+            { id: 32, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 3 : المصفوفة تخزن بيانات من نوع واحد فقط.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يجب أن تكون جميع عناصر المصفوفة متجانسة ومن نفس نوع البيانات المحدد عند تعريفها.' },
+            { id: 33, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 4 : المصفوفة int arr[5] تحتوي على 6 عناصر.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ الرقم [5] يعني أنها تحتوي على 5 عناصر فقط (فهارسها 0, 1, 2, 3, 4).' },
+            { id: 34, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 5 : العنصر الأخير في المصفوفة int a[10]; هو a[9].', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ لأن العد يبدأ من 0 فينتهي عند 10 - 1 = 9.' },
+            { id: 35, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 6 : عند استخدام مصفوفة بدون تهيئة، قد تحتوي قيما غير معروفة.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ لأن المواقع المحجوزة في الذاكرة تحتوي على بقايا بيانات سابقة عشوائية.' },
+            { id: 36, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 7 : يمكن الوصول لعناصر المصفوفة باستخدام حلقة for.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ حلقة for هي الطريقة المثالية للمرور على جميع فهارس المصفوفة بالترتيب لقراءتها أو طباعتها.' },
+            { id: 37, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 8 : إذا كتبنا arr[10] لمصفوفة حجمها 10 ، فهذا وصول صحيح.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ آخر عنصر في مصفوفة حجمها 10 هو arr[9]، والوصول إلى arr[10] يُعد تجاوزاً لحدود المصفوفة.' },
+            { id: 38, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 9 : المصفوفة يمكن أن تكون ذات بعد واحد أو أكثر.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ تدعم C++ المصفوفات أحادية البعد ومتعددة الأبعاد مثل المصفوفات ثنائية الأبعاد (الجداول).' },
+            { id: 39, chapter: 2, section: '1.9 أسئلة صح وخطأ', type: 'TF', question: 'س 10 : تعريف int num[100] يعني مصفوفة أعداد صحيحة بها 100 عنصر.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ نوع البيانات int واسم المصفوفة num وعدد عناصرها 100.' },
+
+            // === CHAPTER 3: الفصل الثالث: البرمجة كائنية التوجه (24 questions) ===
+            // -- Section 3.10 أسئلة الاختيار من متعدد (14 questions) --
+            { id: 40, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي من التالي يمثل تعريف صحيح لكلاس في C++؟', options: ['a) class Car { int speed; };', 'b) class Car();', 'c) Car class { int speed; };', 'd) class Car {}; int speed;'], correct: 0, explanation: 'يبدأ تعريف الصنف بالكلمة المحجوزة class يليها اسمه ثم قوسان معقوفان بداخلهما الأعضاء وينتهي بفاصلة منقوطة (;).' },
+            { id: 41, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'ما هو الغرض من المتغيرات الخاصة (private) في الكلاس؟', options: ['a) لتكون مرئية لجميع الكلاسات الأخرى', 'b) لتكون مرئية فقط داخل الكلاس نفسه', 'c) لتكون مرئية لجميع البرامج', 'd) لتكون مرئية فقط في الدالة main'], correct: 1, explanation: 'محدد الوصول private يحقق مبدأ التغليف (Encapsulation) ويقصر رؤية البيانات على دوال الكلاس نفسه فقط.' },
+            { id: 42, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي access modifier يسمح بالوصول إلى المتغير من أي مكان في البرنامج ؟', options: ['a) private', 'b) protected', 'c) public', 'd) internal'], correct: 2, explanation: 'الأعضاء المعرفة تحت محدد الوصول public تكون متاحة للوصول والتعديل من أي جزء في البرنامج خارج الكلاس.' },
+            { id: 43, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي من التالي يُعتبر constructor صحيح للكلاس Car؟', options: ['a) Car() { speed = 0; }', 'b) void Car() { speed = 0; }', 'c) Car Car() { speed = 0; }', 'd) Car::Car() { return speed; }'], correct: 0, explanation: 'المنشئ (Constructor) يحمل نفس اسم الكلاس تماماً ولا يكتب له أي نوع إرجاع (ولا حتى void) ولا يحتوي على return بقيمة.' },
+            { id: 44, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي من التالي يُعتبر تفسير صحيح للـ parameterized constructor؟', options: ['a) constructor بدون وسيط', 'b) constructor يأخذ وسائط لتعيين القيم عند الإنشاء', 'c) دالة خاصة لا تأخذ أي وسيط', 'd) دالة خارجية للكلاس'], correct: 1, explanation: 'المنشئ ذو المعاملات (Parameterized Constructor) يستقبل قيماً كوسائط عند إنشاء الكائن لتهيئة خصائصه بها مباشرة.' },
+            { id: 45, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'إذا كان لديك:\nclass Person { private: int age; public: void setAge(int a) { age = a; } };\nكيف يمكن تغيير قيمة age؟', options: ['a) مباشرة من خارج الكلاس', 'b) باستخدام دالة setAge', 'c) لا يمكن تغييره أبداً', 'd) باستخدام أي كلاس آخر'], correct: 1, explanation: 'لأن المتغير age معرف كـ private، لا يمكن الوصول إليه من الخارج إلا عبر الدالة العامة المخصصة لتعديله وهي setAge.' },
+            { id: 46, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي مما يلي صحيح عن object في C++؟', options: ['a) object هو نسخة من كلاس', 'b) object هو دالة في الكلاس', 'c) object هو access modifier', 'd) object هو constructor'], correct: 0, explanation: 'الكلاس هو القالب أو المخطط النظري، بينما الكائن (Object) هو نسخة فعلية مُنشأة من هذا الكلاس لها مكان في الذاكرة.' },
+            { id: 47, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'إذا كتبت Car myCar; فهذا يسمى:', options: ['a) تعريف كلاس', 'b) إنشاء object', 'c) تعريف constructor', 'd) تعديل متغير'], correct: 1, explanation: 'كتابة اسم الكلاس متبوعاً باسم المتغير تعني إنشاء كائن (Object / Instance) جديد من هذا الكلاس.' },
+            { id: 48, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي من التالي ليس هدفاً للـ constructor؟', options: ['a) تهيئة المتغيرات عند إنشاء الكلاس', 'b) تخصيص موارد', 'c) استدعاء دوال خارج الكلاس', 'd) السماح بإنشاء object'], correct: 2, explanation: 'الهدف الأساسي للمنشئ هو تهيئة بيانات الكائن وحجز موارده عند إنشائه، وليس استدعاء دوال خارجية غير مرتبطة به.' },
+            { id: 49, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'ما نوع المعرف الذي يتم تنفيذه تلقائياً عند إنشاء object؟', options: ['a) Destructor', 'b) Constructor', 'c) Friend function', 'd) Virtual function'], correct: 1, explanation: 'الـ Constructor يُستدعى تلقائياً وبشكل فوري بمجرد إنشاء أي كائن من الكلاس.' },
+            { id: 50, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي من التالي يصف destructor؟', options: ['a) يتم استدعاؤه عند إنشاء object', 'b) يتم استدعاؤه عند حذف object', 'c) يمكن أن يأخذ وسائط', 'd) يمكن أن يكون public فقط'], correct: 1, explanation: 'المُهدّم (Destructor) يُستدعى تلقائياً عند انتهاء عمر الكائن أو حذفه لتنظيف الموارد والذاكرة المحجوزة له.' },
+            { id: 51, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'ما الذي يحدث إذا لم تعرف constructor في كلاس؟', options: ['a) سيحدث خطأ في البرنامج', 'b) يخلق C++ default constructor تلقائياً', 'c) يجب كتابة constructor يدوياً', 'd) لا يمكن إنشاء object'], correct: 1, explanation: 'يقوم مترجم C++ تلقائياً بتوليد منشئ افتراضي فارغ (Default Constructor) إذا لم يقم المبرمج بتعريف أي منشئ.' },
+            { id: 52, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي من التالي يُسمى overloaded constructor؟', options: ['a) constructor واحد فقط', 'b) أكثر من constructor بنفس الاسم لكن بوسائط مختلفة', 'c) دالة عامة للكلاس', 'd) private member'], correct: 1, explanation: 'التحميل الزائد للمنشئات يسمح بتعريف عدة منشئات داخل نفس الكلاس بشرط اختلاف عدد أو أنواع معاملاتها.' },
+            { id: 53, chapter: 3, section: '3.10 أسئلة الاختيار من متعدد', type: 'MCQ', question: 'أي من التالي يُعد member function؟', options: ['a) دالة خارج الكلاس', 'b) دالة داخل الكلاس', 'c) كلاس آخر', 'd) access modifier'], correct: 1, explanation: 'الدالة العضو (Member Function / Method) هي دالة تنتمي للكلاس وتُعرّف أو يُصرّح عنها بداخله لتعبر عن سلوك الكائن.' },
+
+            // -- Section 3.11 أسئلة صح وخطأ (10 questions) --
+            { id: 54, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'جميع المتغيرات في الكلاس تكون public افتراضياً.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ في class تكون جميع الأعضاء private افتراضياً ما لم نحدد غير ذلك (عكس struct التي تكون public افتراضياً).' },
+            { id: 55, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'يمكن للـ constructor أن يكون له أي نوع إرجاع.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ المنشئ لا يمتلك أي نوع إرجاع على الإطلاق ولا حتى void.' },
+            { id: 56, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'object هو نسخة من الكلاس.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ الكائن هو تجسيد فعلي (Instance) للقالب الموصوف في الكلاس.' },
+            { id: 57, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'private members يمكن الوصول إليها من أي مكان في البرنامج.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ الأعضاء الخاصة (private) لا يمكن الوصول إليها إلا من داخل نفس الكلاس (أو الدوال/الأصناف الصديقة).' },
+            { id: 58, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'يمكن للكلاس أن يحتوي على أكثر من constructor بنفس الاسم ولكن مختلف الوسائط.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ وهذا يُعرف بتحميل المنشئات (Constructor Overloading).' },
+            { id: 59, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'destructor يتم استدعاؤه تلقائياً عند انتهاء البرنامج أو حذف object.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يعمل المهدم تلقائياً عند خروج الكائن من نطاقه (Scope) أو تنفيذ delete عليه.' },
+            { id: 60, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'protected members يمكن الوصول إليها من الكلاسات المشتقة فقط.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة وفق منهج الكتاب؛ فمحدد الوصول protected يمنع الوصول الخارجي ويسمح به للكلاس نفسه والكلاسات المشتقة منه.' },
+            { id: 61, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'public members لا يمكن الوصول إليها إلا داخل الكلاس.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ الأعضاء العامة (public) متاحة من أي مكان داخل أو خارج الكلاس.' },
+            { id: 62, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'constructor يمكن أن يأخذ وسائط لتعيين قيم عند إنشاء object.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ ويُسمى في هذه الحالة Parameterized Constructor.' },
+            { id: 63, chapter: 3, section: '3.11 أسئلة صح وخطأ', type: 'TF', question: 'إذا لم نكتب أي constructor ستنشئ C++ default constructor تلقائياً.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يقوم المترجم بإنشاء منشئ افتراضي تلقائي لتمكين إنشاء الكائنات.' },
+
+            // === CHAPTER 4: الفصل الرابع: حالات دراسية (40 questions) ===
+            // -- Section 4.5 أسئلة اختيار من متعدد (20 questions) --
+            { id: 64, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 1 : ما الكلمة المفتاحية المستخدمة لإنشاء صنف جديد في C++ ؟', options: ['أ) object', 'ب) struct', 'ج) class', 'د) types'], correct: 2, explanation: 'تُستخدم الكلمة المفتاحية class لتعريف صنف جديد يجمع البيانات والدوال معاً.' },
+            { id: 65, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 2 : الأعضاء بدون تحديد نوع الوصول في الصنف (class) تكون؟', options: ['أ) public', 'ب) private', 'ج) protected', 'د) static'], correct: 1, explanation: 'الوضع الافتراضي لمحدد الوصول داخل class في لغة C++ هو private لحماية البيانات.' },
+            { id: 66, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 3 : أي مما يلي يُمثّل إنشاء كائن من صنف Rectangle ؟', options: ['أ) object Rectangle;', 'ب) Rectangle rect;', 'ج) class rect;', 'د) create rect();'], correct: 1, explanation: 'يُنشأ الكائن بكتابة اسم الصنف Rectangle متبوعاً باسم الكائن rect ثم فاصلة منقوطة.' },
+            { id: 67, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 4 : أي عضو من الأعضاء التالية لا يمكن أن يكون له نوع إرجاع (return type) ؟', options: ['أ) void', 'ب) int', 'ج) constructor', 'د) double'], correct: 2, explanation: 'المُنشئ (constructor) والمُهدّم هما العضوان الوحيدان اللذان لا يُسمح بكتابة نوع إرجاع لهما.' },
+            { id: 68, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 5 : أي عبارة صحيحة بخصوص الـ Constructor ؟', options: ['أ) يمكن استدعاؤه يدويًا مثل الدوال العادية', 'ب) يحدث تلقائيًا عند إنشاء الكائن', 'ج) يمكنه إرجاع قيمة', 'د) يجب أن يحتوي على كلمة return'], correct: 1, explanation: 'لا يُستدعى المنشئ يدوياً بالاسم على الكائن، بل ينفذه البرنامج تلقائياً لحظة إنشاء الكائن.' },
+            { id: 69, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 6 : أي من التالي يمثل تعريف منشئ؟', options: ['أ) void Rectangle();', 'ب) Rectangle::Rectangle()', 'ج) int Rectangle(int w)', 'د) Rectangle.area();'], correct: 1, explanation: 'عند تعريف المنشئ خارج الصنف نكتب اسم الصنف ثم معامل النطاق :: ثم اسم المنشئ المطابق لاسم الصنف بدون نوع إرجاع.' },
+            { id: 70, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 7 : ما فائدة متغيرات الـ private داخل الصنف؟', options: ['أ) يمكن تعديلها من أي مكان', 'ب) لا تُستخدم داخل الصنف', 'ج) حماية البيانات من التعديل المباشر', 'د) زيادة سرعة التنفيذ'], correct: 2, explanation: 'متغيرات private تمنع الكود الخارجي من تغيير قيمها مباشرة وبشكل عشوائي، مما يحافظ على سلامة البيانات.' },
+            { id: 71, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 8 : ما فائدة النطاق (::) في C++ ؟', options: ['أ) تحديد حجم المصفوفة', 'ب) استدعاء دوال من كائن آخر', 'ج) ربط تعريف الدالة بالصنف التابع له', 'د) إنشاء كائن جديد'], correct: 2, explanation: 'معامل النطاق (Scope Resolution Operator ::) يحدد للمترجم أن الدالة المُعرّفة خارج الصنف تنتمي إلى هذا الصنف.' },
+            { id: 72, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 9 : عند كتابة الكود:\nRectangle r(3,4);\nفهذا يعني:', options: ['أ) استدعاء دالة set_values', 'ب) استدعاء الـ constructor', 'ج) إسناد قيم مباشرة للمتغيرات', 'د) إنشاء كائن بدون تهيئة'], correct: 1, explanation: 'تمرير القيم (3,4) أثناء تعريف الكائن r يستدعي تلقائياً المنشئ الذي يستقبل معاملين لتهيئة العرض والارتفاع.' },
+            { id: 73, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 10 : عندما نكتب:\nRectangle rectc();\nفإن rectc يعتبر :', options: ['أ) كائن', 'ب) منشئ', 'ج) دالة ترجع Rectangle', 'د) متغير من النوع void'], correct: 2, explanation: 'هذه قاعدة مشهورة في C++ (Most Vexing Parse): كتابة أقواس فارغة بعد اسم الكائن يفسرها المترجم كتصريح عن دالة اسمها rectc تُرجع كائناً من نوع Rectangle.' },
+            { id: 74, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 11 : أي من التالي صحيح بخصوص Overloading للـ Constructors ؟', options: ['أ) يسمح بوجود أكثر من Constructor بشرط اختلاف المعاملات', 'ب) يجب أن يختلف اسم المنشئ', 'ج) يجب أن يكون هناك فقط منشئ واحد', 'د) غير مسموح في C++'], correct: 0, explanation: 'تتساوى جميع المنشئات في الاسم (اسم الصنف) وتختلف في قائمة المعاملات (عددها أو أنواعها).' },
+            { id: 75, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 12 : إذا لم يتم توفير منشئ داخل الصنف، ماذا يحدث؟', options: ['أ) يحدث خطأ', 'ب) ينشئ المترجم منشئ افتراضي تلقائيا', 'ج) لا يمكن إنشاء كائن', 'د) يجب كتابة منشئ فارغ يدويًا'], correct: 1, explanation: 'يوفر مترجم C++ منشئاً افتراضياً ضمنياً (Implicit Default Constructor) إذا لم يُكتب أي منشئ في الصنف.' },
+            { id: 76, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 13 : أي مثال يعتبر منشئ افتراضي؟', options: ['أ) Rectangle(int w, int h);', 'ب) Rectangle();', 'ج) Rectangle(void);', 'د) كلا من (ب) و (ج)'], correct: 3, explanation: 'المنشئ الافتراضي هو المنشئ الذي لا يستقبل أي معاملات، ويُكتب إما Rectangle(); أو Rectangle(void);.' },
+            { id: 77, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 14 : داخل دالة عضو، كيف يتم الوصول لبيانات الكائن ؟', options: ['أ) باستخدام this فقط', 'ب) باستخدام اسم الكائن', 'ج) من خلال الوصول المباشر لأنها داخل الصنف', 'د) باستخدام pointer'], correct: 2, explanation: 'الدالة العضو جزء من الصنف نفسه، لذا يمكنها قراءة وتعديل بيانات الصنف (حتى الخاصة private) بأسمائها مباشرة.' },
+            { id: 78, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 15 : أي مما يلي صحيح؟', options: ['أ) يمكن تعريف الدالة داخل الصنف أو خارجه', 'ب) يجب تعريف كل الدوال داخل الصنف', 'ج) لا يمكن تعريف الدوال داخل الصنف', 'د) لا يمكن استخدام scope operator مع الأصناف'], correct: 0, explanation: 'يمكن كتابة جسم الدالة مباشرة داخل الصنف (فتصبح inline تلقائياً) أو التصريح عنها بالداخل وتعريفها بالخارج باستخدام ::.' },
+            { id: 79, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 16 : ماذا ترجع دالة area() في صنف Rectangle ؟', options: ['أ) قيمة العرض فقط', 'ب) قيمة الطول فقط', 'ج) عرض × طول', 'د) قيمة ثابتة'], correct: 2, explanation: 'في حالة دراسة المستطيل بالكتاب، تقوم دالة area() بحساب وإرجاع حاصل ضرب width * height.' },
+            { id: 80, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 17 : ما الذي يحدث عند إنشاء كائن بدون تمرير معامل؟', options: ['أ) يتم استدعاء الـ constructor ذو المعاملات', 'ب) لا يتم استدعاء أي constructor', 'ج) يتم استدعاء الـ constructor الافتراضي', 'د) خطأ ترجمة'], correct: 2, explanation: 'عند كتابة Rectangle rectb; بدون أقواس أو معاملات، يستدعي المترجم المنشئ الافتراضي (الذي بدون معاملات).' },
+            { id: 81, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 18 : لماذا نستخدم الـ constructor ؟', options: ['أ) لحذف الكائن', 'ب) لتهيئة قيم البيانات عند إنشاء الكائن', 'ج) لزيادة سرعة البرنامج', 'د) لفتح ملف خارجي'], correct: 1, explanation: 'يضمن المنشئ إعطاء قيم ابتدائية صالحة لمتغيرات الكائن فور إنشائه بدلاً من تركها بقيم عشوائية غير معروفة.' },
+            { id: 82, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 19 : أي مما يلي يُعتبر نموذجا لسلوك الكائن ؟', options: ['أ) البيانات', 'ب) الدوال الأعضاء', 'ج) المتغيرات العامة', 'د) الكائنات الأخرى'], correct: 1, explanation: 'البيانات (Attributes) تمثل خصائص الكائن وحالته، بينما الدوال الأعضاء (Member Functions) تمثل سلوكه ووظائفه.' },
+            { id: 83, chapter: 4, section: '4.5 أسئلة اختيار من متعدد', type: 'MCQ', question: 'س 20 : إذا كان لدينا كائنين من نفس الصنف، فإن:', options: ['أ) كلاهما يشتركان في نفس البيانات', 'ب) لكل منهما نسخة خاصة من البيانات', 'ج) لا يمكنهما استدعاء نفس الدوال', 'د) يجب أن يكون لهما أسماء Constructors مختلفة'], correct: 1, explanation: 'كل كائن يُحجز له مكان مستقل في الذاكرة لبياناته الخاصة (مثل width و height)، فلا يؤثر تغيير بيانات كائن على الآخر.' },
+
+            // -- Section 4.6 أسئلة صح وخطأ (20 questions) --
+            { id: 84, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 1 : الصنف يمثل نوع بيانات جديد يمكن إنشاء عدة كائنات منه.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ الصنف (Class) هو نوع بيانات مُعرّف من قِبل المستخدم (User-defined Type) ننشئ منه ما نشاء من الكائنات.' },
+            { id: 85, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 2 : يمكن استدعاء الـ constructor أكثر من مرة بعد إنشاء الكائن.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ يُنفّذ المنشئ مرة واحدة فقط تلقائياً عند لحظة إنشاء الكائن.' },
+            { id: 86, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 3 : دوال الصنف يمكن تعريفها خارج الصنف باستخدام (::).', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ نستخدم معامل النطاق :: لربط تعريف الدالة الخارجي باسم الصنف.' },
+            { id: 87, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 4 : الكائنات من نفس الصنف تُشارك نفس القيم الخاصة بالبيانات.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ لكل كائن نسخته المستقلة من متغيرات البيانات (باستثناء الأعضاء الساكنة static).' },
+            { id: 88, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 5 : إذا لم نكتب Constructor ، ينشئ المترجم واحدًا افتراضيا.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يقوم المترجم بتوليد منشئ افتراضي فارغ تلقائياً.' },
+            { id: 89, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 6 : لا يمكن أن يكون للصنف أكثر من Constructor.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ يمكن تعريف أكثر من منشئ في نفس الصنف عبر التحميل الزائد (Constructor Overloading).' },
+            { id: 90, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 7 : دالة area تُعتبر دالة عضو لأنها تعمل على بيانات الكائن.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ دالة area() مُعرّفة داخل الصنف وتستخدم بيانات الكائن width و height لحساب المساحة.' },
+            { id: 91, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 8 : يمكن الوصول للبيانات الخاصة private من خارج الصنف مباشرة.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ محدد الوصول private يمنع الوصول المباشر من خارج الصنف ويعطي خطأ ترجمة (Compiler Error).' },
+            { id: 92, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 9 : استخدام private يوفر حماية للبيانات من التعديل العشوائي.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ هذا هو جوهر مبدأ التغليف (Encapsulation) لحماية البيانات وتنظيم تعديلها عبر دوال آمنة.' },
+            { id: 93, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 10 : تعريف دالة داخل الصنف يجعلها inline تلقائيًا.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ أي دالة يُكتب جسمها الكامل داخل تعريف الصنف تُعامل ضمنياً كدالة inline.' },
+            { id: 94, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 11 : يمكن للـ constructor احتواء return.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ لا يمكن للمنشئ إرجاع أي قيمة باستخدام return لأن ليس له نوع إرجاع.' },
+            { id: 95, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 12 : يمكن تعريف دوال عضو بدون تحديد نوع إرجاع.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ جميع الدوال الأعضاء العادية يجب أن يُحدد لها نوع إرجاع (مثل int أو void)، ويُستثنى من ذلك المنشئ والمهدم فقط.' },
+            { id: 96, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 13 : يمكن تهيئة الكائن وقت إنشائه باستخدام منشئ يقبل معاملات.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ مثل Rectangle rect(3,4); حيث تُمرر القيم مباشرة للمنشئ لحظة الإنشاء.' },
+            { id: 97, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 14 : من الضروري تعريف الصنف قبل كتابة الدالة main.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يجب أن يكون تعريف الصنف معروفاً للمترجم قبل إنشاء كائنات منه داخل الدالة main().' },
+            { id: 98, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 15 : تسمية الـ constructor يجب أن تطابق اسم الصنف تمامًا.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ مطابقة الاسم (مع مراعاة حالة الأحرف) هي ما يميز المنشئ عن باقي دوال الصنف.' },
+            { id: 99, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 16 : عند تعريف كائن مثل Rectangle rect يتم استدعاء الـ constructor الافتراضي.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ تعريف الكائن بدون وسائط يستدعي تلقائياً المنشئ الافتراضي.' },
+            { id: 100, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 17 : كتابة Rectangle rectc(); تعني إنشاء كائن.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ كتابة الأقواس الفارغة () تجعل المترجم يعتبر rectc تصريحاً عن دالة تُرجع كائن Rectangle وليس إنشاء كائن.' },
+            { id: 101, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 18 : تعريف دالة خارج الصنف يتطلب استخدام معامل النطاق (::).', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ مثل void Rectangle::set_values(int x, int y).' },
+            { id: 102, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 19 : دوال الصنف يمكن أن تصل للبيانات الخاصة.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ لأنها جزء من نفس الصنف ولها صلاحية كاملة على أعضائه الخاصة.' },
+            { id: 103, chapter: 4, section: '4.6 أسئلة صح وخطأ', type: 'TF', question: 'س 20 : يمكن إنشاء كائنات متعددة من نفس الصنف دون أي تعارض.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يمكن إنشاء أي عدد من الكائنات من نفس الصنف ولكل كائن مساحته الخاصة في الذاكرة.' },
+
+            // === CHAPTER 5: الفصل الخامس: الأصناف والكائنات (II) (20 questions) ===
+            // -- Section 5.8 أسئلة اختيار من متعدد (MCQ) (10 questions) --
+            { id: 104, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '1. الصنف المحلي Local Class يتم تعريفه داخل:', options: ['A. ملف الهيدر', 'B. دالة داخل الصنف', 'C. دالة عادية داخل البرنامج', 'D. الصنف الأساسي فقط'], correct: 2, explanation: 'الصنف المحلي (Local Class) هو صنف يُصرّح عنه داخل جسم دالة في البرنامج ويكون نطاق رؤيته محصوراً داخل تلك الدالة فقط.' },
+            { id: 105, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '2. أي مما يلي غير مسموح به داخل الصنف المحلي؟', options: ['A. دوال عضو', 'B. متغيرات عضو', 'C. دوال static', 'D. متغيرات static'], correct: 3, explanation: 'في C++ لا يُسمح للصنف المحلي بامتلاك متغيرات ساكنة (static data members)، بينما يُسمح له بامتلاك دوال ساكنة.' },
+            { id: 106, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '3. الكلمة this تُستخدم لكي:', options: ['A. تعيد قيمة الكائن', 'B. تشير إلى الكائن الحالي', 'C. تعيد عنوان المتغير المحلي', 'D. تمنع تعديل البيانات'], correct: 1, explanation: 'المؤشر this هو مؤشر خفي يُمرر لكل دالة عضو غير ساكنة ليشير إلى عنوان الكائن الحالي الذي استدعى الدالة.' },
+            { id: 107, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '4. الدالة المؤهلة بـ const:', options: ['A. يمكنها تعديل بيانات الكائن', 'B. لا يمكن استدعاؤها على الكائنات const', 'C. لا يمكنها استدعاء دوال غير const', 'D. يجب أن ترجع قيمة فقط'], correct: 2, explanation: 'الدالة المؤهلة بـ const تتعهد بعدم تعديل حالة الكائن، لذا يمنعها المترجم من تعديل أي متغير عضو أو استدعاء أي دالة غير const.' },
+            { id: 108, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '5. العضو الساكن (static member):', options: ['A. له نسخة لكل كائن', 'B. تُنشئ نسخة واحدة مشتركة لجميع الكائنات', 'C. لا يمكن الوصول له إلا من الدوال const', 'D. يتطلب تعريف داخل الدالة فقط'], correct: 1, explanation: 'العضو الساكن (static) ينتمي للصنف ككل وليس لكائن بعينه، فتُنشأ له نسخة واحدة فقط في الذاكرة تتشاركها جميع الكائنات.' },
+            { id: 109, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '6. أي من التالي صحيح عن friend class ؟', options: ['A. يمنع الوصول للبيانات الخاصة', 'B. يسمح لصف آخر بالوصول للبيانات الخاصة', 'C. ينشئ كائنات بشكل تلقائي', 'D. يُستخدم فقط مع الدوال static'], correct: 1, explanation: 'الإعلان عن صنف آخر كـ friend يمنحه صلاحية الوصول إلى الأعضاء الخاصة (private) والمحمية (protected) للصنف المانح للصداقة.' },
+            { id: 110, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '7. المهدم Destructor:', options: ['A. يستدعى يدويًا فقط', 'B. يمكن أن يحمل معاملات', 'C. لا يعيد أي قيمة', 'D. يمكن تعريف أكثر من Destructor في نفس الصنف'], correct: 2, explanation: 'المُهدّم (~ClassName) لا يعيد أي قيمة، ولا يأخذ أي معاملات، ويُستدعى تلقائياً عند تدمير الكائن، ولا يوجد سوى مهدم واحد للصنف.' },
+            { id: 111, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '8. يتم استدعاء الـ Destructor عندما:', options: ['A. يبدأ البرنامج', 'B. ننشئ كائن جديد', 'C. يخرج الكائن من المجال (scope)', 'D. تتغير قيمة العضو'], correct: 2, explanation: 'يُنفّذ المُهدّم تلقائياً عند انتهاء مجال (Scope) الكائن المحلي أو عند حذف الكائن الديناميكي باستخدام delete.' },
+            { id: 112, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '9. في الأصناف المتداخلة Nested Classes:', options: ['A. الصنف الخارجي يصل بسهولة للداخلي', 'B. الصنف الداخلي يصل لأعضاء الصنف الخارجي الخاصة', 'C. كلاهما لهما وصول متساوٍ', 'D. لا يمكنهما رؤية بعضهما'], correct: 1, explanation: 'الصنف المتداخل (الداخلي) يُعد عضواً في الصنف الخارجي فيمكنه الوصول لأعضائه الخاصة، بينما لا يملك الصنف الخارجي صلاحية وصول لأعضاء الداخلي الخاصة.' },
+            { id: 113, chapter: 5, section: '5.8 أسئلة اختيار من متعدد (MCQ)', type: 'MCQ', question: '10. الكائن const يمكنه استدعاء:', options: ['A. دوال غير const فقط', 'B. دوال const فقط', 'C. أي دالة', 'D. دوال static فقط'], correct: 1, explanation: 'لضمان عدم تعديل بيانات الكائن الثابت (const object)، يسمح له المترجم باستدعاء الدوال الأعضاء المؤهلة بـ const فقط.' },
+
+            // -- Section 5.9 أسئلة صح وغلط مع الإجابات (10 questions) --
+            { id: 114, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '1. الصنف المحلي يمكن استخدامه خارج الدالة التي عُرف فيها.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ الصنف المحلي مرئي فقط داخل الدالة التي عُرّف بها ولا يمكن إنشاء كائنات منه خارجها (cannot be used outside).' },
+            { id: 115, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '2. الدوال في الصنف المحلي يجب أن تُعرف داخل نفس الصنف.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يجب كتابة تعريف جميع دوال الصنف المحلي بداخله مباشرة ولا يجوز تعريفها خارجه.' },
+            { id: 116, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '3. يمكن للصنف المحلي امتلاك متغير static.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ غير مسموح بوجود متغيرات ساكنة داخل الصنف المحلي (static variables not allowed).' },
+            { id: 117, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '4. المؤشر this يشير إلى الكائن الحالي أثناء تنفيذ الدالة.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يُستخدم this للوصول إلى عنوان الكائن الذي استدعى الدالة العضو والتمييز بين متغيرات العضو والمعاملات.' },
+            { id: 118, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '5. الدوال const يمكنها تعديل بيانات العضو private.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ الدالة const ممنوعة من تعديل أي من متغيرات البيانات الخاصة بالكائن.' },
+            { id: 119, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '6. يمكن تحميل الدوال (overload) حسب حالة const فقط.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يمكن وجود نسختين من نفس الدالة إحداهما const (تُستدعى للكائنات الثابتة) والأخرى غير const.' },
+            { id: 120, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '7. العضو static له نسخة واحدة مشتركة بين جميع الكائنات.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ جميع كائنات الصنف تتشارك نفس المتغير الساكن وتقرأ وتعدّل على نفس القيمة.' },
+            { id: 121, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '8. الصنف friend يزيد من مستوى الحماية والخصوصية.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ الصداقة (friend) تكسر حاجز التغليف جزئياً لأنها تسمح لصنف أو دالة خارجية بالوصول للبيانات الخاصة.' },
+            { id: 122, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '9. الـ Destructor يمكن تعريفه بأكثر من شكل داخل الصنف.', options: ['صح', 'خطأ'], correct: 1, explanation: 'العبارة خاطئة؛ لا يمكن عمل Overloading للمُهدّم، فالصنف يمتلك مهدم واحد فقط بدون معاملات.' },
+            { id: 123, chapter: 5, section: '5.9 أسئلة صح وغلط مع الإجابات', type: 'TF', question: '10. الـ Destructor يُستدعى تلقائيا عند حذف الكائن.', options: ['صح', 'خطأ'], correct: 0, explanation: 'العبارة صحيحة؛ يتم استدعاؤه تلقائياً لتنظيف الذاكرة والموارد عند انتهاء عمر الكائن.' }
+        ];
+
+        // =========================================================================
+        // APPLICATION STATE
+        // =========================================================================
+        let selectedChapter = 'ALL';
+        let selectedType = 'ALL'; // 'ALL' | 'MCQ' | 'TF'
+        let activeQuestions = [];
+        let currentIdx = 0;
+        let answersMap = {}; // { questionId: chosenIndex }
+        let currentStudentName = '';
+        let activeScreen = 'startScreen';
+
+        // =========================================================================
+        // INITIALIZATION & THEME
+        // =========================================================================
+        function initApp() {
+            renderChapterCards();
+            updateReadyCount();
+            setupKeyboardShortcuts();
+        }
+
+        function toggleTheme() {
+            const htmlEl = document.documentElement;
+            const isDark = htmlEl.classList.toggle('dark');
+            document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
+        }
+
+        // =========================================================================
+        // START SCREEN LOGIC
+        // =========================================================================
+        function renderChapterCards() {
+            const grid = document.getElementById('chapterCardsGrid');
+            if (!grid) return;
+            grid.innerHTML = CHAPTERS.map(ch => {
+                const isSelected = selectedChapter === ch.id;
+                const borderClass = isSelected
+                    ? 'border-navy dark:border-emerald bg-blue-50/70 dark:bg-emerald-950/30 ring-2 ring-navy/20 dark:ring-emerald/30'
+                    : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/40 hover:border-slate-300 dark:hover:border-slate-700';
+
+                const chapterArg = typeof ch.id === 'string' ? `'${ch.id}'` : ch.id;
+
+                return `
+                    <button type="button" onclick="selectChapter(${chapterArg})"
+                        class="text-right p-4 rounded-2xl border-2 transition-all flex flex-col justify-between ${borderClass}">
+                        <div class="flex items-center justify-between gap-2 w-full">
+                            <span class="font-extrabold text-sm sm:text-base text-slate-800 dark:text-white">${ch.title}</span>
+                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${isSelected ? 'bg-navy dark:bg-emerald text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'}">
+                                ${ch.count} سؤال
+                            </span>
+                        </div>
+                        <span class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">${ch.subtitle}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectChapter(chId) {
+            selectedChapter = chId;
+            renderChapterCards();
+            updateReadyCount();
+        }
+
+        function setTypeFilter(type) {
+            selectedType = type;
+            ['ALL', 'MCQ', 'TF'].forEach(t => {
+                const btn = document.getElementById(`typeBtn${t}`);
+                if (!btn) return;
+                if (t === type) {
+                    btn.className = 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition bg-navy dark:bg-emerald text-white shadow-sm';
+                } else {
+                    btn.className = 'py-2 px-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 dark:text-slate-300 hover:bg-white/60 dark:hover:bg-slate-700';
+                }
+            });
+            updateReadyCount();
+        }
+
+        function getFilteredBank() {
+            return QUESTION_BANK.filter(q => {
+                const matchCh = selectedChapter === 'ALL' || q.chapter === selectedChapter;
+                const matchType = selectedType === 'ALL' || q.type === selectedType;
+                return matchCh && matchType;
+            });
+        }
+
+        function updateReadyCount() {
+            const count = getFilteredBank().length;
+            const el = document.getElementById('readyQuestionsCount');
+            if (el) el.textContent = `${count} سؤالاً`;
+        }
+
+        // =========================================================================
+        // NAME MODAL POPUP ON START
+        // =========================================================================
+        function clearNameValidation() {
+            const input = document.getElementById('studentNameInput');
+            const msg = document.getElementById('nameValidationMsg');
+            if (input && input.value.trim().length > 0) {
+                input.classList.remove('border-coral');
+                if (msg) msg.classList.add('hidden');
+            }
+        }
+
+        function openNamePromptModal() {
+            const list = getFilteredBank();
+            if (list.length === 0) return;
+
+            const modal = document.getElementById('namePromptModal');
+            const input = document.getElementById('studentNameInput');
+            const msg = document.getElementById('nameValidationMsg');
+
+            input.classList.remove('border-coral');
+            msg.classList.add('hidden');
+            modal.classList.remove('hidden');
+
+            setTimeout(() => {
+                input.focus();
+                input.select();
+            }, 60);
+        }
+
+        function closeNamePromptModal() {
+            document.getElementById('namePromptModal').classList.add('hidden');
+        }
+
+        function confirmNameAndStartQuiz() {
+            const input = document.getElementById('studentNameInput');
+            const nameVal = input.value.trim();
+            if (!nameVal) {
+                const modalCard = document.getElementById('nameModalCard');
+                const msg = document.getElementById('nameValidationMsg');
+                input.classList.add('border-coral');
+                msg.classList.remove('hidden');
+                modalCard.classList.remove('animate-wrong');
+                void modalCard.offsetWidth;
+                modalCard.classList.add('animate-wrong');
+                input.focus();
+                return;
+            }
+
+            currentStudentName = nameVal;
+            closeNamePromptModal();
+            startQuiz();
+        }
+
+        // =========================================================================
+        // RETURN TO HOME SCREEN HANDLING (HEADER & RESULTS)
+        // =========================================================================
+        function handleReturnHomeRequest() {
+            if (activeScreen === 'quizScreen') {
+                const answeredCount = Object.keys(answersMap).length;
+                if (answeredCount > 0) {
+                    document.getElementById('returnHomeConfirmModal').classList.remove('hidden');
+                } else {
+                    confirmReturnToStartScreen();
+                }
+            } else {
+                confirmReturnToStartScreen();
+            }
+        }
+
+        function closeReturnHomeModal() {
+            document.getElementById('returnHomeConfirmModal').classList.add('hidden');
+        }
+
+        function confirmReturnToStartScreen() {
+            closeReturnHomeModal();
+            closeSubmitModal();
+            showScreen('startScreen');
+        }
+
+        // =========================================================================
+        // STRICT EXAM QUIZ EXECUTION LOGIC (NO ANSWERS SHOWN UNTIL FINISH)
+        // =========================================================================
+        function startQuiz() {
+            let list = [...getFilteredBank()];
+            if (list.length === 0) return;
+
+            const shouldShuffle = document.getElementById('shuffleToggle').checked;
+            if (shouldShuffle) {
+                for (let i = list.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [list[i], list[j]] = [list[j], list[i]];
+                }
+            }
+
+            activeQuestions = list;
+            currentIdx = 0;
+            answersMap = {};
+
+            showScreen('quizScreen');
+            renderCurrentQuestion();
+        }
+
+        function showScreen(screenId) {
+            activeScreen = screenId;
+            ['startScreen', 'quizScreen', 'resultsScreen'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const headerHomeBtn = document.getElementById('headerHomeBtn');
+            if (headerHomeBtn) {
+                if (screenId === 'startScreen') {
+                    headerHomeBtn.classList.add('hidden');
+                } else {
+                    headerHomeBtn.classList.remove('hidden');
+                }
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function formatQuestionText(rawText) {
+            const escaped = rawText
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+
+            const lines = escaped.split('\n');
+            if (lines.length === 1) {
+                return `<div>${lines[0]}</div>`;
+            }
+
+            const firstLine = `<div>${lines[0]}</div>`;
+            const codeLines = lines.slice(1).join('\n');
+            return `${firstLine}<pre class="code-block">${codeLines}</pre>`;
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function renderCurrentQuestion() {
+            const q = activeQuestions[currentIdx];
+            if (!q) return;
+
+            const total = activeQuestions.length;
+            const chosen = answersMap[q.id];
+
+            // Update Header & Progress
+            document.getElementById('quizChapterBadge').textContent = `الفصل ${q.chapter} • ${q.section}`;
+            document.getElementById('questionCounterText').textContent = `السؤال ${currentIdx + 1} من ${total}`;
+            const pct = Math.round(((currentIdx + 1) / total) * 100);
+            document.getElementById('progressPercentText').textContent = `${pct}%`;
+            document.getElementById('quizProgressBar').style.width = `${pct}%`;
+
+            // Answered Counter
+            const answeredCount = Object.keys(answersMap).length;
+            document.getElementById('answeredCountBadge').textContent = `${answeredCount} / ${total}`;
+
+            // Question Text
+            document.getElementById('questionTextContainer').innerHTML = formatQuestionText(q.question);
+
+            // Options List — Neutral Highlighting Only (Strict Exam Mode: No Right/Wrong Revealed Yet)
+            const optionsListEl = document.getElementById('optionsList');
+            optionsListEl.innerHTML = q.options.map((optText, idx) => {
+                const isSelected = chosen === idx;
+                const btnClasses = isSelected
+                    ? 'w-full text-right p-4 rounded-2xl border-2 border-navy dark:border-emerald bg-blue-50/90 dark:bg-emerald-950/50 text-navy dark:text-emerald-200 font-extrabold text-sm sm:text-base transition-all flex items-center justify-between gap-3 shadow-sm cursor-pointer'
+                    : 'w-full text-right p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-navy/60 dark:hover:border-emerald/60 hover:bg-blue-50/30 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 font-bold text-sm sm:text-base transition-all flex items-center justify-between gap-3 cursor-pointer';
+
+                const badgeHtml = isSelected
+                    ? `<span class="w-7 h-7 rounded-lg bg-navy dark:bg-emerald text-white text-xs font-bold flex items-center justify-center shrink-0">●</span>`
+                    : `<span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-mono font-bold flex items-center justify-center shrink-0">${idx + 1}</span>`;
+
+                return `
+                    <button type="button" onclick="selectOption(${idx})" class="${btnClasses}">
+                        <span class="leading-snug">${escapeHtml(optText)}</span>
+                        ${badgeHtml}
+                    </button>
+                `;
+            }).join('');
+
+            // Navigation Buttons
+            document.getElementById('prevQuestionBtn').disabled = currentIdx === 0;
+            document.getElementById('nextQuestionLabel').textContent = (currentIdx === total - 1) ? 'تسليم الاختبار وعرض النتيجة' : 'السؤال التالي';
+
+            // Update Question Navigator Palette
+            renderQuestionNavigator();
+        }
+
+        function renderQuestionNavigator() {
+            const navGrid = document.getElementById('questionNavigatorGrid');
+            if (!navGrid) return;
+
+            navGrid.innerHTML = activeQuestions.map((item, idx) => {
+                const isCurrent = idx === currentIdx;
+                const isAnswered = answersMap[item.id] !== undefined;
+
+                let cls = 'w-8 h-8 rounded-lg text-xs font-bold transition flex items-center justify-center ';
+                if (isCurrent) {
+                    cls += 'ring-2 ring-amber-400 bg-navy dark:bg-emerald text-white scale-105';
+                } else if (isAnswered) {
+                    cls += 'bg-navy/85 dark:bg-emerald/80 text-white';
+                } else {
+                    cls += 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700';
+                }
+
+                return `<button type="button" onclick="jumpToQuestion(${idx})" class="${cls}">${idx + 1}</button>`;
+            }).join('');
+        }
+
+        function jumpToQuestion(idx) {
+            if (idx >= 0 && idx < activeQuestions.length) {
+                currentIdx = idx;
+                renderCurrentQuestion();
+            }
+        }
+
+        function selectOption(optionIdx) {
+            const q = activeQuestions[currentIdx];
+            if (!q) return;
+
+            answersMap[q.id] = optionIdx;
+            renderCurrentQuestion();
+        }
+
+        function goNextQuestion() {
+            if (currentIdx < activeQuestions.length - 1) {
+                currentIdx++;
+                renderCurrentQuestion();
+            } else {
+                openSubmitConfirmModal();
+            }
+        }
+
+        function goPrevQuestion() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderCurrentQuestion();
+            }
+        }
+
+        // =========================================================================
+        // SUBMIT CONFIRMATION MODAL
+        // =========================================================================
+        function openSubmitConfirmModal() {
+            const total = activeQuestions.length;
+            const answeredCount = Object.keys(answersMap).length;
+            const unansweredCount = total - answeredCount;
+
+            const summaryEl = document.getElementById('submitConfirmSummary');
+            if (unansweredCount > 0) {
+                summaryEl.innerHTML = `أجبت على <strong>${answeredCount}</strong> من <strong>${total}</strong> سؤالاً، ويتبقى <strong>${unansweredCount}</strong> سؤال بدون إجابة. هل تريد التسليم الآن؟`;
+            } else {
+                summaryEl.innerHTML = `لقد أجبت على جميع الأسئلة (<strong>${total} / ${total}</strong>). هل أنت جاهز لتسليم الاختبار وعرض النتيجة والشهادة؟`;
+            }
+
+            document.getElementById('submitConfirmModal').classList.remove('hidden');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitConfirmModal').classList.add('hidden');
+        }
+
+        function confirmAndFinishExam() {
+            closeSubmitModal();
+            showResultsDashboard();
+        }
+
+        // =========================================================================
+        // RESULTS DASHBOARD, CERTIFICATE & AUTOMATIC FULL ANSWERS + EXPLANATIONS
+        // =========================================================================
+        function showResultsDashboard() {
+            const total = activeQuestions.length;
+            let correctCount = 0;
+            activeQuestions.forEach(q => {
+                if (answersMap[q.id] === q.correct) correctCount++;
+            });
+
+            const mistakesCount = total - correctCount;
+            const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+            // Student Name
+            const studentName = currentStudentName || document.getElementById('studentNameInput').value.trim();
+            const greetingEl = document.getElementById('resultStudentGreeting');
+            if (studentName) {
+                greetingEl.textContent = `الطالب / الطالبة: ${studentName}`;
+                greetingEl.classList.remove('hidden');
+            } else {
+                greetingEl.classList.add('hidden');
+            }
+
+            // Grade Evaluation
+            let emoji = '🏆';
+            let title = 'أداء رائع وممتاز!';
+            if (pct >= 90) {
+                emoji = '🏆';
+                title = 'ممتاز! إتقان رائع للأسئلة';
+            } else if (pct >= 75) {
+                emoji = '🌟';
+                title = 'جيد جداً! مستوى متميز';
+            } else if (pct >= 60) {
+                emoji = '👍';
+                title = 'جيد! استمر في المراجعة';
+            } else {
+                emoji = '📚';
+                title = 'تحتاج إلى مراجعة إضافية للكتاب';
+            }
+
+            document.getElementById('resultBadgeEmoji').textContent = emoji;
+            document.getElementById('resultGradeTitle').textContent = title;
+            document.getElementById('dashScore').textContent = `${correctCount} / ${total}`;
+            document.getElementById('dashPercent').textContent = `${pct}%`;
+            document.getElementById('dashMistakes').textContent = mistakesCount;
+
+            // Evaluate Certificate Eligibility based on Chapter Mistake Rules
+            const chapterMeta = CHAPTERS.find(c => c.id === selectedChapter) || CHAPTERS[0];
+            const maxAllowed = chapterMeta.maxAllowedMistakes;
+            const eligibleForCertificate = (mistakesCount <= maxAllowed);
+
+            const unlockedBox = document.getElementById('certificateUnlockedBox');
+            const lockedBox = document.getElementById('certificateLockedBox');
+
+            if (eligibleForCertificate) {
+                unlockedBox.classList.remove('hidden');
+                lockedBox.classList.add('hidden');
+                renderCertificateCanvas(studentName, chapterMeta.title, correctCount, total);
+            } else {
+                unlockedBox.classList.add('hidden');
+                lockedBox.classList.remove('hidden');
+                const mistakeWord = maxAllowed === 2 ? 'درجتين فقط' : `${maxAllowed} درجات فقط`;
+                document.getElementById('certificateLockedReason').innerHTML =
+                    `للحصول على شهادة التقدير في <strong>${chapterMeta.title}</strong> يجب ألا تزيد أخطاؤك عن <strong>${mistakeWord}</strong>، بينما عدد أخطائك الحالية هو <strong>${mistakesCount}</strong>. راجع الإجابات والتعليل بالأسفل وحاول مرة أخرى!`;
+            }
+
+            // Per-Chapter Breakdown
+            const breakdownEl = document.getElementById('chapterBreakdownContainer');
+            const chaptersInQuiz = [1, 2, 3, 4, 5].filter(chNum => activeQuestions.some(q => q.chapter === chNum));
+
+            breakdownEl.innerHTML = chaptersInQuiz.map(chNum => {
+                const chMeta = CHAPTERS.find(c => c.id === chNum);
+                const chQuestions = activeQuestions.filter(q => q.chapter === chNum);
+                const chCorrect = chQuestions.filter(q => answersMap[q.id] === q.correct).length;
+                const chTotal = chQuestions.length;
+                const chPct = Math.round((chCorrect / chTotal) * 100);
+
+                let barColor = 'bg-emerald';
+                if (chPct < 60) barColor = 'bg-coral';
+                else if (chPct < 80) barColor = 'bg-amber-500';
+
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
+                            <span class="text-slate-800 dark:text-slate-200">${chMeta.title}</span>
+                            <span class="text-slate-600 dark:text-slate-400">${chCorrect} / ${chTotal} (${chPct}%)</span>
+                        </div>
+                        <div class="w-full bg-slate-200 dark:bg-slate-700 h-2.5 rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${chPct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Automatically render all answers & explanations directly below the certificate/results
+            renderAnswerKeyList('ALL');
+
+            showScreen('resultsScreen');
+        }
+
+        // =========================================================================
+        // HIGH-RESOLUTION CERTIFICATE RENDERER (CANVAS PNG + DIRECT PDF DOWNLOAD)
+        // =========================================================================
+        function renderCertificateCanvas(studentName, chapterTitle, score, total) {
+            const canvas = document.getElementById('certificateCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = 1600;
+            const H = 1131;
+
+            const drawAll = () => {
+                ctx.clearRect(0, 0, W, H);
+
+                // 1. Base White Background
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, W, H);
+
+                // 2. Subtle Topographic Contour Lines Background
+                ctx.save();
+                ctx.strokeStyle = 'rgba(130, 155, 180, 0.13)';
+                ctx.lineWidth = 2.2;
+                for (let ring = 0; ring < 14; ring++) {
+                    ctx.beginPath();
+                    const baseR = 90 + ring * 68;
+                    for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.08) {
+                        const wave = Math.sin(a * 3 + ring * 0.6) * 28 + Math.cos(a * 2 - ring * 0.4) * 22;
+                        const rx = W * 0.25 + Math.cos(a) * (baseR + wave);
+                        const ry = H * 0.55 + Math.sin(a) * (baseR * 0.72 + wave);
+                        if (a === 0) ctx.moveTo(rx, ry);
+                        else ctx.lineTo(rx, ry);
+                    }
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.08) {
+                        const wave = Math.cos(a * 3 - ring * 0.5) * 26 + Math.sin(a * 4 + ring * 0.3) * 18;
+                        const rx = W * 0.82 + Math.cos(a) * (baseR * 0.85 + wave);
+                        const ry = H * 0.28 + Math.sin(a) * (baseR * 0.65 + wave);
+                        if (a === 0) ctx.moveTo(rx, ry);
+                        else ctx.lineTo(rx, ry);
+                    }
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // 3. Soft Dusty-Blue Outer Frame
+                const frameColor = '#9EB8D4';
+                const accentBlue = '#6E95BE';
+                const darkSlate = '#3B4856';
+
+                ctx.strokeStyle = frameColor;
+                ctx.lineWidth = 34;
+                ctx.strokeRect(17, 17, W - 34, H - 34);
+
+                ctx.strokeStyle = 'rgba(110, 149, 190, 0.35)';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(46, 46, W - 92, H - 92);
+
+                // 4. Classic Corner Flourishes
+                function drawCornerOrnament(cx, cy, flipX, flipY) {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.scale(flipX, flipY);
+                    ctx.strokeStyle = accentBlue;
+                    ctx.fillStyle = accentBlue;
+                    ctx.lineWidth = 3.2;
+                    ctx.lineCap = 'round';
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, 265);
+                    ctx.lineTo(0, 0);
+                    ctx.lineTo(265, 0);
+                    ctx.stroke();
+
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(14, 210);
+                    ctx.lineTo(14, 14);
+                    ctx.lineTo(210, 14);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(14, 95);
+                    ctx.bezierCurveTo(65, 95, 95, 65, 95, 14);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(14, 52);
+                    ctx.bezierCurveTo(45, 52, 52, 45, 52, 14);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.ellipse(54, 54, 18, 7, Math.PI / 4, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.ellipse(98, 30, 14, 5, 0.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.ellipse(30, 98, 5, 14, -0.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                }
+
+                drawCornerOrnament(66, 66, 1, 1);
+                drawCornerOrnament(W - 66, 66, -1, 1);
+                drawCornerOrnament(66, H - 66, 1, -1);
+                drawCornerOrnament(W - 66, H - 66, -1, -1);
+
+                // 5. Top & Bottom Header Filigree Ornaments
+                function drawHorizontalFiligree(centerX, centerY, flipY) {
+                    ctx.save();
+                    ctx.translate(centerX, centerY);
+                    ctx.scale(1, flipY);
+                    ctx.strokeStyle = accentBlue;
+                    ctx.fillStyle = accentBlue;
+                    ctx.lineWidth = 3;
+                    ctx.lineCap = 'round';
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, -42);
+                    ctx.quadraticCurveTo(14, -18, 0, 0);
+                    ctx.quadraticCurveTo(-14, -18, 0, -42);
+                    ctx.fill();
+
+                    [-1, 1].forEach(dir => {
+                        ctx.beginPath();
+                        ctx.moveTo(0, -6);
+                        ctx.bezierCurveTo(dir * 45, -45, dir * 115, 10, dir * 165, -22);
+                        ctx.bezierCurveTo(dir * 195, -40, dir * 215, -10, dir * 190, 6);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.moveTo(dir * 35, -4);
+                        ctx.bezierCurveTo(dir * 75, -24, dir * 115, 12, dir * 145, -4);
+                        ctx.stroke();
+
+                        ctx.beginPath();
+                        ctx.arc(dir * 184, -4, 4.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+
+                    ctx.restore();
+                }
+
+                drawHorizontalFiligree(W / 2, 128, 1);
+
+                ctx.strokeStyle = accentBlue;
+                ctx.lineWidth = 4.5;
+                ctx.beginPath();
+                ctx.moveTo(W / 2 - 310, 145);
+                ctx.lineTo(W / 2 + 310, 145);
+                ctx.stroke();
+
+                // 6. Main Title: شهادة تقدير
+                ctx.fillStyle = darkSlate;
+                ctx.font = '900 84px "Cairo", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('شـهـادة تـقـديـر', W / 2, 206);
+
+                ctx.beginPath();
+                ctx.moveTo(W / 2 - 310, 265);
+                ctx.lineTo(W / 2 + 310, 265);
+                ctx.stroke();
+
+                drawHorizontalFiligree(W / 2, 282, -1);
+
+                // 7. Subtitle: تقدم هذه الشهادة إلى
+                ctx.fillStyle = '#4B5563';
+                ctx.font = '700 40px "Cairo", sans-serif';
+                ctx.fillText('تقدم هذه الشهادة إلى', W / 2, 425);
+
+                // 8. Student Name
+                ctx.fillStyle = '#5D89B3';
+                ctx.font = '900 66px "Cairo", sans-serif';
+                ctx.fillText(studentName || 'الطالب المتميز', W / 2, 535);
+
+                const nameWidth = Math.min(Math.max(ctx.measureText(studentName || 'الطالب المتميز').width + 80, 340), 900);
+                ctx.strokeStyle = 'rgba(110, 149, 190, 0.35)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(W / 2 - nameWidth / 2, 588);
+                ctx.lineTo(W / 2 + nameWidth / 2, 588);
+                ctx.stroke();
+
+                // 9. Congratulatory Message + Chapter & Score Details
+                ctx.fillStyle = '#374151';
+                ctx.font = '700 33px "Cairo", sans-serif';
+                ctx.fillText('تهانينا لك على مستواك الرائع مع الشكر والتقدير', W / 2, 660);
+                ctx.fillText('وأطيب الأمنيات لك بالمزيد من النجاح والتوفيق.', W / 2, 715);
+
+                ctx.fillStyle = '#1E3A5F';
+                ctx.font = '800 27px "Cairo", sans-serif';
+                ctx.fillText(`وذلك لاجتياز اختبار (${chapterTitle}) بدرجة ${score} من ${total}`, W / 2, 776);
+
+                // 10. Center Metallic Gold Seal Medal
+                const medalX = W / 2;
+                const medalY = 925;
+                const medalR = 82;
+
+                ctx.save();
+                ctx.shadowColor = 'rgba(146, 108, 34, 0.28)';
+                ctx.shadowBlur = 18;
+                ctx.shadowOffsetY = 6;
+
+                const goldGrad = ctx.createLinearGradient(medalX - medalR, medalY - medalR, medalX + medalR, medalY + medalR);
+                goldGrad.addColorStop(0.0, '#C89D46');
+                goldGrad.addColorStop(0.22, '#F7E39C');
+                goldGrad.addColorStop(0.45, '#B78628');
+                goldGrad.addColorStop(0.68, '#FCE8A6');
+                goldGrad.addColorStop(0.85, '#AA7A1C');
+                goldGrad.addColorStop(1.0, '#E5C36B');
+
+                ctx.beginPath();
+                ctx.arc(medalX, medalY, medalR, 0, Math.PI * 2);
+                ctx.fillStyle = goldGrad;
+                ctx.fill();
+
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = 'rgba(255, 250, 225, 0.75)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(medalX, medalY, medalR - 8, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.strokeStyle = 'rgba(138, 96, 20, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(medalX, medalY, medalR - 13, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                // 11. Right Footer Column: Date (التاريخ)
+                const today = new Date();
+                const dateStr = today.toLocaleDateString('ar-EG', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+
+                const rightColX = W * 0.73;
+                ctx.fillStyle = '#1F2937';
+                ctx.font = '700 30px "Cairo", sans-serif';
+                ctx.fillText(dateStr, rightColX, 912);
+
+                ctx.save();
+                ctx.setLineDash([4, 5]);
+                ctx.strokeStyle = '#4B5563';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(rightColX - 135, 936);
+                ctx.lineTo(rightColX + 135, 936);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#111827';
+                ctx.font = '800 32px "Cairo", sans-serif';
+                ctx.fillText('الـتـاريـخ', rightColX, 982);
+
+                // 12. Left Footer Column: Eng Rahma ayman Signature (الإمضاء)
+                const leftColX = W * 0.27;
+                ctx.fillStyle = '#1E3A5F';
+                ctx.font = 'italic 700 36px "Great Vibes", "Cairo", cursive, sans-serif';
+                ctx.fillText('Eng Rahma ayman', leftColX, 910);
+
+                ctx.save();
+                ctx.setLineDash([4, 5]);
+                ctx.strokeStyle = '#4B5563';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(leftColX - 145, 936);
+                ctx.lineTo(leftColX + 145, 936);
+                ctx.stroke();
+                ctx.restore();
+
+                ctx.fillStyle = '#111827';
+                ctx.font = '800 32px "Cairo", sans-serif';
+                ctx.fillText('الإمـضـاء', leftColX, 982);
+            };
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(drawAll);
+            } else {
+                drawAll();
+            }
+        }
+
+        function downloadCertificatePNG() {
+            const canvas = document.getElementById('certificateCanvas');
+            if (!canvas) return;
+            const studentName = (currentStudentName || document.getElementById('studentNameInput').value.trim() || 'طالب').replace(/\s+/g, '_');
+            const link = document.createElement('a');
+            link.download = `شهادة_تقدير_${studentName}.png`;
+            link.href = canvas.toDataURL('image/png', 1.0);
+            link.click();
+        }
+
+        function downloadCertificatePDF() {
+            const canvas = document.getElementById('certificateCanvas');
+            if (!canvas) return;
+
+            const studentName = (currentStudentName || document.getElementById('studentNameInput').value.trim() || 'طالب').replace(/\s+/g, '_');
+            const pdfLabel = document.getElementById('pdfBtnLabel');
+            const pdfBtn = document.getElementById('btnDownloadPDF');
+
+            try {
+                if (window.jspdf && window.jspdf.jsPDF) {
+                    if (pdfLabel) pdfLabel.textContent = 'جاري تجهيز ملف PDF...';
+                    if (pdfBtn) pdfBtn.disabled = true;
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({
+                        orientation: 'landscape',
+                        unit: 'mm',
+                        format: 'a4'
+                    });
+
+                    const pageWidth = doc.internal.pageSize.getWidth();
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    doc.addImage(imgData, 'JPEG', 0, 0, pageWidth, pageHeight);
+                    doc.save(`شهادة_تقدير_${studentName}.pdf`);
+
+                    setTimeout(() => {
+                        if (pdfLabel) pdfLabel.textContent = 'تحميل الشهادة كملف (PDF)';
+                        if (pdfBtn) pdfBtn.disabled = false;
+                    }, 500);
+                } else {
+                    window.print();
+                }
+            } catch (err) {
+                if (pdfLabel) pdfLabel.textContent = 'تحميل الشهادة كملف (PDF)';
+                if (pdfBtn) pdfBtn.disabled = false;
+                window.print();
+            }
+        }
+
+        // =========================================================================
+        // INLINE FULL ANSWER KEY + EXPLANATIONS VIEW (SHOWN AFTER SUBMIT)
+        // =========================================================================
+        function renderAnswerKeyList(filterMode) {
+            ['ALL', 'WRONG', 'CORRECT'].forEach(m => {
+                const btn = document.getElementById(`akFilter${m}`);
+                if (!btn) return;
+                if (m === filterMode) {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy dark:bg-emerald text-white transition';
+                } else {
+                    btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition';
+                }
+            });
+
+            const container = document.getElementById('answerKeyListContainer');
+            if (!container) return;
+
+            const filtered = activeQuestions.filter(q => {
+                const userAns = answersMap[q.id];
+                const isRight = userAns === q.correct;
+                if (filterMode === 'WRONG') return !isRight;
+                if (filterMode === 'CORRECT') return isRight;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-slate-500 dark:text-slate-400 font-bold border border-slate-200 dark:border-slate-800">
+                        لا توجد أسئلة مطابقة لهذا التصنيف.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map((q) => {
+                const originalIndex = activeQuestions.indexOf(q) + 1;
+                const userAns = answersMap[q.id];
+                const isRight = userAns === q.correct;
+                const statusBadge = isRight
+                    ? `<span class="bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold px-3 py-1 rounded-full">إجابة صحيحة ✅</span>`
+                    : `<span class="bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300 text-xs font-extrabold px-3 py-1 rounded-full">${userAns === undefined ? 'لم يُجب عنها ⚪' : 'إجابة خاطئة ❌'}</span>`;
+
+                const userAnsText = userAns !== undefined ? escapeHtml(q.options[userAns]) : 'لم يتم اختيار إجابة';
+                const correctAnsText = escapeHtml(q.options[q.correct]);
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 shadow-sm border ${isRight ? 'border-slate-200 dark:border-slate-800' : 'border-rose-300 dark:border-rose-900/70'}">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <span class="text-xs font-bold text-slate-500 dark:text-slate-400">
+                                السؤال #${originalIndex} • الفصل ${q.chapter} (${q.section})
+                            </span>
+                            ${statusBadge}
+                        </div>
+                        <div class="font-extrabold text-base sm:text-lg text-slate-800 dark:text-white mb-4">
+                            ${formatQuestionText(q.question)}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                            <div class="p-3.5 rounded-xl ${isRight ? 'bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 border border-emerald-200/70 dark:border-emerald-800/60' : 'bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800/60'}">
+                                <span class="font-extrabold block mb-0.5">إجابتك:</span>
+                                <span>${userAnsText}</span>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800">
+                                <span class="font-extrabold block mb-0.5">الإجابة الصحيحة من الكتاب:</span>
+                                <span>${correctAnsText}</span>
+                            </div>
+                        </div>
+                        <!-- Scientific Explanation Box -->
+                        <div class="mt-3 p-3.5 rounded-xl bg-blue-50/70 dark:bg-slate-800/90 border border-blue-200/80 dark:border-slate-700 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-2.5">
+                            <span class="text-base shrink-0 mt-0.5">💡</span>
+                            <div>
+                                <span class="font-extrabold text-navy dark:text-emerald-300">التعليل العلمي: </span>
+                                <span>${escapeHtml(q.explanation)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // SHARE & NAVIGATION HELPERS
+        // =========================================================================
+        function copyResultToClipboard() {
+            const total = activeQuestions.length;
+            let correctCount = 0;
+            activeQuestions.forEach(q => {
+                if (answersMap[q.id] === q.correct) correctCount++;
+            });
+            const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+            const studentName = currentStudentName || document.getElementById('studentNameInput').value.trim();
+
+            let lines = [];
+            lines.push('📘 نتيجة اختبار بنك الأسئلة المحلولة — C++ (الفصول 1 - 5)');
+            if (studentName) lines.push(`👤 الطالب: ${studentName}`);
+            lines.push(`🎯 الدرجة: ${correctCount} من ${total} (${pct}%)`);
+            lines.push('✨ إعداد: Eng Rahma ayman');
+
+            const shareText = lines.join('\n');
+            const textarea = document.createElement('textarea');
+            textarea.value = shareText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+
+            const toast = document.getElementById('copyToast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        function setupKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                if (!document.getElementById('namePromptModal').classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeNamePromptModal();
+                    return;
+                }
+                if (!document.getElementById('returnHomeConfirmModal').classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeReturnHomeModal();
+                    return;
+                }
+                if (!document.getElementById('submitConfirmModal').classList.contains('hidden')) {
+                    if (e.key === 'Escape') closeSubmitModal();
+                    return;
+                }
+
+                if (document.getElementById('quizScreen').classList.contains('hidden')) return;
+
+                const q = activeQuestions[currentIdx];
+                if (!q) return;
+
+                if (['1', '2', '3', '4'].includes(e.key)) {
+                    const idx = parseInt(e.key, 10) - 1;
+                    if (idx < q.options.length) {
+                        selectOption(idx);
+                    }
+                } else if (e.key === 'Enter') {
+                    goNextQuestion();
+                }
+            });
+        }
+
+        // Start App
+        initApp();
+    </script>
+</body>
+</html>
